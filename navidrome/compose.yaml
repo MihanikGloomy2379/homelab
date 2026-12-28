@@ -1,0 +1,25 @@
+services:
+  navidrome:
+    image: deluan/navidrome:latest
+    container_name: navidrome
+    user: ${PUID}:${PGID}
+    restart: unless-stopped
+    environment:
+      ND_LOGLEVEL: info
+      ND_SCANSCHEDULE: 5m
+    volumes:
+      - ${DATA_DIR}:/data
+      - ${MUSIC_DIR}:/music:ro
+    networks:
+      - traefik
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik
+      - traefik.http.routers.navidrome.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.navidrome.entrypoints=websecure
+      - traefik.http.routers.navidrome.tls.certresolver=le
+      - traefik.http.services.navidrome.loadbalancer.server.port=4533
+
+networks:
+  traefik:
+    external: true

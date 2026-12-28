@@ -1,0 +1,30 @@
+
+services:
+  watchtower:
+    image: nickfedor/watchtower:latest
+    container_name: watchtower
+    restart: unless-stopped
+
+    environment:
+      WATCHTOWER_POLL_INTERVAL: "${WATCHTOWER_POLL_INTERVAL}"
+      WATCHTOWER_CLEANUP: "${WATCHTOWER_CLEANUP}"
+
+      WATCHTOWER_NOTIFICATION_URL: "telegram://${TELEGRAM_BOT_TOKEN}@telegram?chats=${TELEGRAM_CHAT_ID}"
+      WATCHTOWER_NOTIFICATION_REPORT: "${WATCHTOWER_NOTIFICATION_REPORT}"
+      WATCHTOWER_NOTIFICATION_SPLIT_BY_CONTAINER: "${WATCHTOWER_NOTIFICATION_SPLIT_BY_CONTAINER}"
+      WATCHTOWER_NOTIFICATIONS_LEVEL: "${WATCHTOWER_NOTIFICATIONS_LEVEL}"
+
+      # SOCKS5 proxy through SSH tunnel on Docker host
+      HTTP_PROXY: "${HTTP_PROXY}"
+      HTTPS_PROXY: "${HTTPS_PROXY}"
+      NO_PROXY: "${NO_PROXY}"
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+
+    labels:
+      # Do not let Watchtower update itself
+      - "com.centurylinklabs.watchtower.enable=false"

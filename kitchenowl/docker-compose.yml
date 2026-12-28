@@ -1,0 +1,38 @@
+services:
+  front:
+    image: tombursch/kitchenowl-web:latest
+    restart: unless-stopped
+    # environment:
+    #   - BACK_URL=back:5000 # Change this if you rename the containers
+    depends_on:
+      - back
+    networks:
+      - traefik
+      - kitchenowl-internal
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik"
+      - "traefik.http.routers.kitchenowl.entrypoints=websecure"
+      - "traefik.http.routers.kitchenowl.rule=Host(`${DOMAIN_NAME}`)"
+      - "traefik.http.routers.kitchenowl.tls.certresolver=le"
+      - "traefik.http.services.kitchenowl.loadbalancer.server.port=8080"
+
+  back:
+    image: tombursch/kitchenowl-backend:latest
+    restart: unless-stopped
+    environment:
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+    volumes:
+      - kitchenowl_data:/data
+    networks:
+      - kitchenowl-internal
+    labels:
+      - traefik.enable=false
+
+volumes:
+  kitchenowl_data:
+
+networks:
+  traefik:
+    external: true
+  kitchenowl-internal:

@@ -1,0 +1,23 @@
+services:
+  livesync-couchdb:
+    image: couchdb:3
+    container_name: livesync-couchdb
+    restart: unless-stopped
+    environment:
+      COUCHDB_USER: ${COUCHDB_USER}
+      COUCHDB_PASSWORD: ${COUCHDB_PASSWORD}
+    volumes:
+      - ./data:/opt/couchdb/data
+      - ./etc/local.ini:/opt/couchdb/etc/local.d/obsidian.ini
+    networks:
+      - traefik
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=<имя-сети>"
+      - "traefik.http.routers.livesync.rule=Host(`${DOMAIN_NAME}`)"
+      - "traefik.http.routers.livesync.entrypoints=websecure"
+      - "traefik.http.routers.livesync.tls.certresolver=le"
+      - "traefik.http.services.livesync.loadbalancer.server.port=5984"
+networks:
+  traefik:
+    external: true

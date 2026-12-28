@@ -1,0 +1,36 @@
+services:
+  searxng:
+    image: searxng/searxng:latest
+    container_name: searxng
+    restart: always
+    environment:
+      - BASE_URL=https://${DOMAIN_NAME}/
+      - REDIS_URL=redis://redis-searxng:6379/0
+      - SEARXNG_PORT=8080
+    volumes:
+      - ./searxng:/etc/searxng
+    networks:
+      - searxng_net
+      - traefik
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.searxng.rule=Host(`${DOMAIN_NAME}`)"
+      - "traefik.http.routers.searxng.entrypoints=websecure"
+      - "traefik.http.routers.searxng.tls.certresolver=le"
+      - "traefik.http.services.searxng.loadbalancer.server.port=8080"
+      - "traefik.http.routers.searxng.middlewares=auth@docker"
+      - "traefik.docker.network=traefik"
+
+  redis-searxng:
+    image: redis:alpine
+    container_name: redis-searxng
+    restart: unless-stopped
+    networks:
+      - searxng_net
+    labels:
+      - "traefik.enable=false"
+networks:
+  searxng_net:
+    driver: bridge
+  traefik:
+    external: true

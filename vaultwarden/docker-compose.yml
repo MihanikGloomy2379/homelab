@@ -1,0 +1,26 @@
+version: "3"
+services:
+  vaultwarden:
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    environment:
+      - WEBSOCKET_ENABLED=true
+      - SIGNUPS_ALLOWED=false # Установите false, если не хотите разрешать регистрацию новых пользователей
+      - ADMIN_TOKEN=${ADMIN_TOKEN}
+      - ROCKET_PORT=8032
+      - DOMAIN=https://${DOMAIN_NAME}
+    volumes:
+      - ./vw-data:/data
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.vaultwarden.rule=Host(`${DOMAIN_NAME}`)"
+      - "traefik.http.routers.vaultwarden.entrypoints=websecure"
+      - "traefik.http.routers.vaultwarden.tls.certresolver=le"
+      - "traefik.http.services.vaultwarden.loadbalancer.server.port=8032"
+      
+    networks:
+      - traefik # Используем существующую сеть Traefik
+    restart: unless-stopped
+networks:
+  traefik:
+    external: true # Указываем, что сеть внешняя
