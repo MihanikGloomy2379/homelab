@@ -13,7 +13,6 @@ services:
       - traefik
     labels:
       - "traefik.enable=true"
-      - "traefik.docker.network=<имя-сети>"
       - "traefik.http.routers.livesync.rule=Host(`${DOMAIN_NAME}`)"
       - "traefik.http.routers.livesync.entrypoints=websecure"
       - "traefik.http.routers.livesync.tls.certresolver=le"
