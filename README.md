@@ -40,3 +40,10 @@ Docker Compose configs for my self-hosted services on a Debian server.
         docker compose up -d
 
 Some services depend on files or containers that are not included here (for example, Traefik dynamic config and the Xray proxy used by FreshRSS).
+
+## Adding files
+
+The `.gitignore` ignores everything by default (`*`). To track a new file, allow its folder and the file itself:
+
+    !service/
+    !service/docker-compose.yml
